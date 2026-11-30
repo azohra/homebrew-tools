@@ -35,6 +35,7 @@ CI runs the same verbs.
 A release of gopro-yank or YAML.sh opens a pull request here
 with the generated cask or formula, and this repository's checks gate it.
 
-PR checks cover formula installation and any affected cask installation. The
-required Check result includes those proofs, and strict up-to-date enforcement
-prevents merging a stale result. Merging does not repeat the installation jobs.
+PR checks cover formula installation and the installation of any affected cask
+on macOS and Linux. The required Check result includes those proofs. Merging
+does not repeat the installation jobs, and a pull request need not be current
+with `main` to merge.

@@ -33,28 +33,29 @@ jobs:
         run: |
           python - <<'PY'
           import json, os, subprocess
-          matrix = []
+          changed = []
           base = os.environ['BASE_SHA']
           for package in ('gopro-yank',):
               paths = [f'Casks/{package}.rb', 'mise.toml', 'scripts', '.github/workflows/check.yml']
               if not base or subprocess.run(['git', 'diff', '--quiet', base, 'HEAD', '--', *paths]).returncode:
-                  matrix.append({'package': package})
+                  changed.append(package)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write('casks=' + json.dumps(matrix) + '\n')
+              output.write('casks=' + json.dumps(changed) + '\n')
           PY
       - run: mise run check
       - name: Install and test every formula
         run: mise run check:install-formulas
 
   casks:
-    name: ${{ matrix.package }}
+    name: ${{ matrix.package }} on ${{ matrix.runner }}
     needs: formulas
     if: needs.formulas.outputs.casks != '[]'
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.formulas.outputs.casks) }}
-    runs-on: macos-latest
+        package: ${{ fromJSON(needs.formulas.outputs.casks) }}
+        runner: [macos-latest, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
