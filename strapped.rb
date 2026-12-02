@@ -1,14 +1,21 @@
 class Strapped < Formula
-  desc "Stay strapped"
+  desc "Compile YAML machine recipes into one plain POSIX /bin/sh script"
   homepage "https://strapped.azohra.com"
-  url "https://github.com/azohra/strapped.sh/archive/refs/tags/0.3.0.tar.gz"
-  sha256 "e8c7a1dde8bed3c37d9e4ea9e894436b4c983947edbad8c72648ef0364156f9c"
+  url "https://github.com/azohra/strapped.sh/releases/download/v2.0.0/strapped", using: :nounzip
+  sha256 "3d5fc498586ff035b43cc19dca78d632220b4c00a8f2c5ab6daf11767b34cbfe"
+  license "MIT"
+
+  depends_on "azohra/tools/ysh"
 
   def install
-    system "make", "install", "INSTALL_DIR=#{bin}"
+    bin.install "strapped"
   end
 
   test do
-    system "#{bin}/strapped", "-v"
+    assert_equal "strapped #{version}", shell_output("#{bin}/strapped --version").strip
+    (testpath/"box.yml").write("dirs:\n  - path: ~/demo\n")
+    script = shell_output("#{bin}/strapped compile #{testpath}/box.yml")
+    assert_match "#!/bin/sh", script
+    assert_match "mkdir -p", script
   end
 end
