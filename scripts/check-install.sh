@@ -63,13 +63,13 @@ esac
   exit 1
 }
 
-taproot="$brew_repository/Library/Taps/azohra-install"
-tapdir="$taproot/homebrew-tools-install"
-[ ! -e "$taproot" ] && [ ! -L "$taproot" ] || {
-  echo "$task: refusing — $taproot already exists" >&2
+taproot="$brew_repository/Library/Taps/azohra"
+tapdir="$taproot/homebrew-tools"
+[ ! -e "$tapdir" ] && [ ! -L "$tapdir" ] || {
+  echo "$task: refusing — $tapdir already exists" >&2
   exit 1
 }
-trap 'rm -rf "$taproot"' EXIT
+trap 'rm -rf "$tapdir"; rmdir "$taproot" 2>/dev/null || true' EXIT
 mkdir -p "$tapdir"
 git checkout-index -a --prefix="$tapdir/"
 git -C "$tapdir" init -q
@@ -84,8 +84,14 @@ if [ "$proof" = formulas ]; then
       echo "$task: refusing — $token is already installed" >&2
       exit 1
     }
-    brew install --formula "azohra-install/tools-install/$token"
-    brew test "azohra-install/tools-install/$token"
+  done
+  for formula in *.rb; do
+    [ -f "$formula" ] || continue
+    token=${formula%.rb}
+    if ! brew list --formula "$token" >/dev/null 2>&1; then
+      brew install --formula "azohra/tools/$token"
+    fi
+    brew test "azohra/tools/$token"
   done
   exit
 fi
@@ -94,5 +100,5 @@ brew list --cask "$token" >/dev/null 2>&1 && {
   echo "$task: refusing — $token is already installed" >&2
   exit 1
 }
-brew install --cask "azohra-install/tools-install/$token"
+brew install --cask "azohra/tools/$token"
 "$token" --version
