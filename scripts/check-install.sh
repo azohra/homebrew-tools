@@ -75,6 +75,7 @@ git checkout-index -a --prefix="$tapdir/"
 git -C "$tapdir" init -q
 git -C "$tapdir" add -A
 git -C "$tapdir" -c user.email=check@local -c user.name=check commit -q -m staged
+brew trust azohra/tools
 
 if [ "$proof" = formulas ]; then
   for formula in *.rb; do
