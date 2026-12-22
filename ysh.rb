@@ -1,8 +1,8 @@
 class Ysh < Formula
   desc "Query, transform, and carefully edit YAML in one shell file"
   homepage "https://yaml.azohra.com"
-  url "https://github.com/azohra/yaml.sh/releases/download/v1.19.2/ysh", using: :nounzip
-  sha256 "b18cbce0b98e3722a93400f933e1ae1aafc3883d7b5d6d5c252d1ef2fdc10190"
+  url "https://github.com/azohra/yaml.sh/releases/download/v1.19.3/ysh", using: :nounzip
+  sha256 "c456a637b59d70880a07bdf067b45712105a5310849563aae96a6c15620ab2a6"
   license "MIT"
 
   def install
